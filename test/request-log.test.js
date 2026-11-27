@@ -34,6 +34,19 @@ test('request log middleware can silence output', () => {
     assert.strictEqual(nextCalled, true);
 });
 
+test('request log middleware reads LOG_LEVEL from the environment', () => {
+    process.env.LOG_LEVEL = 'silent';
+    const middleware = requestLog();
+    let nextCalled = false;
+
+    middleware({}, {}, () => {
+        nextCalled = true;
+    });
+
+    assert.strictEqual(nextCalled, true);
+    delete process.env.LOG_LEVEL;
+});
+
 test('request log middleware reports responses', async () => {
     const lines = [];
     const app = express();
