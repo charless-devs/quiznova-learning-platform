@@ -11,7 +11,8 @@
     "fix:encoding": "node db/repair-encoding.js",
     "db:promote": "node db/promote.js",
     "db:password": "node db/set-password.js",
-    "test": "node --test"
+    "test": "node --test",
+    "check": "node --test"
   },
   "keywords": [
     "quiz",
