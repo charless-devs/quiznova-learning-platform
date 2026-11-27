@@ -148,6 +148,17 @@ npm run dev      # nodemon, restarts on save
 
 Open <http://localhost:3000>.
 
+### Operational behavior
+
+- Set `LOG_LEVEL` to `silent`, `error`, `warn`, `info`, or `debug` to control
+  HTTP request logging. The default is `info`; health probes appear only at
+  `debug`.
+- Set `SHUTDOWN_TIMEOUT` to the number of seconds graceful shutdown should wait
+  for active requests. The default is 10 seconds.
+- Press `Ctrl+C` once to stop accepting requests and wait for active work.
+  A second `Ctrl+C` ends the process immediately.
+- Run `npm run check` to execute the complete Node test suite.
+
 ### Demo logins
 
 | Email | Password | Role |
