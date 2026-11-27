@@ -13,6 +13,7 @@ const express = require('express');
 
 const db = require('./conn');
 const { port: PORT } = require('./config');
+const { shutdown } = require('./utils/shutdown');
 const { attachUser } = require('./middleware/auth');
 const { securityHeaders } = require('./middleware/securityHeaders');
 const pageRoutes = require('./routes/pages');
@@ -139,7 +140,7 @@ app.use((err, req, res, next) => {
 /* ------------------------------------------------------------------ */
 
 if (require.main === module) {
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
         console.log(`\n  QuizNova is running at http://localhost:${PORT}\n`);
 
         db.ping().then((ok) => {
@@ -153,6 +154,27 @@ if (require.main === module) {
             }
         });
     });
+
+    /**
+     * Ctrl+C stops the server: the requests that are still running finish,
+     * the pool of the database closes, and only then the process leaves.
+     * A second Ctrl+C skips the wait.
+     */
+    let stopping = false;
+
+    function stop(signal) {
+        if (stopping) {
+            console.log(`\n  [server] ${signal} again - stopping right now.\n`);
+            process.exit(1);
+            return;
+        }
+
+        stopping = true;
+        shutdown({ server, signal, closeDatabase: () => db.close() }).then((code) => process.exit(code));
+    }
+
+    process.on('SIGINT', () => stop('SIGINT'));
+    process.on('SIGTERM', () => stop('SIGTERM'));
 }
 
 module.exports = app;
