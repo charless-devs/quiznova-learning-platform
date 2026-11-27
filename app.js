@@ -14,6 +14,7 @@ const express = require('express');
 const db = require('./conn');
 const { port: PORT } = require('./config');
 const { attachUser } = require('./middleware/auth');
+const { securityHeaders } = require('./middleware/securityHeaders');
 const pageRoutes = require('./routes/pages');
 const authRoutes = require('./routes/auth');
 const apiRoutes = require('./routes/api');
@@ -35,6 +36,10 @@ app.set('etag', false);
 /* ------------------------------------------------------------------ */
 /* Middleware                                                          */
 /* ------------------------------------------------------------------ */
+
+// The rules of the browser go first, so they are on every answer - the
+// static files, the pages, the JSON and the error pages.
+app.use(securityHeaders());
 
 app.use(
     express.static(path.join(__dirname, 'public'), {
