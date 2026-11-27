@@ -14,8 +14,36 @@ const db = require('../conn');
 const { hashPassword, verifyPassword } = require('../utils/password');
 const settings = require('../utils/settings');
 const { startSession, endSession, publicUser, requireAuth, landingFor, isSecureRequest } = require('../middleware/auth');
+const { createRateLimiter } = require('../middleware/rateLimit');
+const { rateLimit: limits } = require('../config');
 
 const router = express.Router();
+
+/**
+ * The doors a script would knock on.
+ *
+ * The sign in is the interesting one (it answers "wrong password" as fast as
+ * the database allows), the sign up and the password change behind it - a
+ * bot that signs up a thousand accounts or guesses a current password is
+ * just as bad.
+ */
+const loginLimiter = createRateLimiter({
+    name: 'login',
+    max: limits.loginMax,
+    windowMs: limits.loginWindowMs,
+});
+
+const registerLimiter = createRateLimiter({
+    name: 'register',
+    max: limits.registerMax,
+    windowMs: limits.registerWindowMs,
+});
+
+const passwordLimiter = createRateLimiter({
+    name: 'password',
+    max: limits.loginMax,
+    windowMs: limits.loginWindowMs,
+});
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -33,7 +61,7 @@ function usernameFromEmail(email, fullName) {
 /* Register                                                            */
 /* ------------------------------------------------------------------ */
 
-router.post('/register', async (req, res) => {
+router.post('/register', registerLimiter, async (req, res) => {
     const fullName = normalise(req.body.fullName);
     const email = normalise(req.body.email).toLowerCase();
     const username = normalise(req.body.username).toLowerCase();
@@ -110,7 +138,7 @@ router.post('/register', async (req, res) => {
 /* Login                                                               */
 /* ------------------------------------------------------------------ */
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
     const identifier = normalise(req.body.identifier).toLowerCase();
     const password = typeof req.body.password === 'string' ? req.body.password : '';
 
@@ -177,7 +205,7 @@ router.get('/me', requireAuth, (req, res) => {
 });
 
 /** Changes the password of the signed-in account. */
-router.post('/password', requireAuth, async (req, res) => {
+router.post('/password', requireAuth, passwordLimiter, async (req, res) => {
     const currentPassword = typeof req.body.currentPassword === 'string' ? req.body.currentPassword : '';
     const newPassword = typeof req.body.newPassword === 'string' ? req.body.newPassword : '';
 
