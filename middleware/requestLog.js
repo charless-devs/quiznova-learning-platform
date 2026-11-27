@@ -42,7 +42,7 @@ function clock(date = new Date()) {
  * @param {function} [options.out]   where the line goes (console.log)
  */
 function requestLog(options = {}) {
-    const wanted = String(options.level === undefined ? 'info' : options.level).toLowerCase();
+    const wanted = String(options.level === undefined ? process.env.LOG_LEVEL || 'info' : options.level).toLowerCase();
     const level = LEVELS[wanted] !== undefined ? LEVELS[wanted] : LEVELS.info;
     const slowMs = Number(options.slowMs) > 0 ? Number(options.slowMs) : DEFAULT_SLOW_MS;
     const out = typeof options.out === 'function' ? options.out : (line) => console.log(line);
