@@ -93,6 +93,7 @@ You should see a version string and not an error.
 
 ---
 
+
 ## 3. Point the app at the database
 
 The app reads a `.env` file in the project root (already created for you).
@@ -120,6 +121,8 @@ SESSION_SECRET=change-me-to-a-long-random-string
 | `DB_NAME` | `quiznova` | The database the app uses. |
 | `DB_POOL_SIZE` | `10` | Max simultaneous connections. |
 | `SESSION_SECRET` | *(generated)* | Signs the login cookie. Change it for anything real. |
+| `LOG_LEVEL` | `info` | Controls HTTP request logging; use `silent` to disable it. |
+| `SHUTDOWN_TIMEOUT` | `10` | Seconds to wait for active requests during shutdown. |
 
 > **Change `SESSION_SECRET` for a fresh install.** Generate one with:
 > ```bash
