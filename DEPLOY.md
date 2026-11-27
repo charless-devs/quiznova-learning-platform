@@ -160,6 +160,18 @@ npx vercel --prod
 
 The list of the variables: `npx vercel env ls`.
 
+### Is the deployment alive?
+
+```bash
+curl https://your-app.vercel.app/api/health
+curl https://your-app.vercel.app/api/health?ready=1
+```
+
+The first answers `200` as long as the function answers at all - it is the
+probe for "is the app running". The second also looks at the database and
+answers `503` while it is away, which is what a monitor should alert on.
+The body never carries the host, the user or the settings of the database.
+
 ## 6. What works and what does not
 
 | | |

@@ -269,6 +269,7 @@ and back in.
 
 | Method | Endpoint | Description |
 |---|---|---|
+| `GET` | `/api/health` | Health of the app - `?ready=1` adds the database |
 | `POST` | `/api/auth/register` | Create an account, starts a session |
 | `POST` | `/api/auth/login` | Sign in |
 | `POST` | `/api/auth/logout` | Sign out |
@@ -315,6 +316,13 @@ and back in.
 `/api/classes/join`, `/api/attempts`, `/api/stats`, `/api/profile` and
 `/api/messages` require a session. The `/api/admin/*` routes need an
 administrator.
+
+`/api/health` needs no session and is the probe a monitor calls. It answers
+`200` as long as the process answers - `"ok"` while the database is there,
+`"degraded"` while it is not (the app keeps running in demo mode). Add
+`?ready=1` and it becomes a readiness probe that answers `503` while the
+database is away. The body carries a version and a few counters, never the
+host, the user or the settings of the installation.
 
 ### The student messages
 

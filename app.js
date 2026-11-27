@@ -18,6 +18,7 @@ const { securityHeaders } = require('./middleware/securityHeaders');
 const pageRoutes = require('./routes/pages');
 const authRoutes = require('./routes/auth');
 const apiRoutes = require('./routes/api');
+const healthRoutes = require('./routes/health');
 
 const app = express();
 
@@ -72,6 +73,7 @@ app.use(attachUser);
 /* ------------------------------------------------------------------ */
 
 app.use('/api/auth', authRoutes);
+app.use('/api', healthRoutes);
 app.use('/api', apiRoutes);
 app.use('/', pageRoutes);
 
