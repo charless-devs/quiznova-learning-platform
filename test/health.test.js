@@ -68,6 +68,15 @@ test('the readiness probe answers 503 while the database is away', async () => {
     }
 });
 
+test('the readiness probe accepts either documented true value', async () => {
+    for (const value of ['1', 'true']) {
+        const res = await fetch(base + '/api/health?ready=' + value);
+        const body = await res.json();
+        const expected = body.database.reachable ? 200 : 503;
+        assert.strictEqual(res.status, expected, '?ready=' + value + ' must enable readiness checks');
+    }
+});
+
 test('the readiness probe needs no session and no cookie', async () => {
     const res = await fetch(base + '/api/health?ready=1');
     assert.strictEqual(res.headers.get('set-cookie'), null);
