@@ -280,7 +280,7 @@ and back in.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/health` | Health of the app - `?ready=1` adds the database |
+| `GET` | `/api/health` | Health of the app - `?ready=1` or `?ready=true` adds the database |
 | `POST` | `/api/auth/register` | Create an account, starts a session |
 | `POST` | `/api/auth/login` | Sign in |
 | `POST` | `/api/auth/logout` | Sign out |
@@ -331,8 +331,8 @@ administrator.
 `/api/health` needs no session and is the probe a monitor calls. It answers
 `200` as long as the process answers - `"ok"` while the database is there,
 `"degraded"` while it is not (the app keeps running in demo mode). Add
-`?ready=1` and it becomes a readiness probe that answers `503` while the
-database is away. The body carries a version and a few counters, never the
+`?ready=1` (or `?ready=true`) and it becomes a readiness probe that answers
+`503` while the database is away. The body carries a version and a few counters, never the
 host, the user or the settings of the installation.
 
 ### The student messages
