@@ -16,8 +16,10 @@
  *     info     every request  <- the default of a running server
  *     debug    every request, including the health probe
  *
- * A file that only *requires* the app (a test) stays silent unless it sets
- * LOG_LEVEL itself - see app.js.
+ * A run of `npm test` stays quiet: Node sets NODE_TEST_CONTEXT in the
+ * children of `node --test`, and the logger is silent there - otherwise
+ * every request of the suite would land in the middle of the report.
+ * LOG_LEVEL always wins, so `LOG_LEVEL=info npm test` brings them back.
  *
  * The health probe is skipped at `info`: a monitor asks it every few
  * seconds and would drown the log.
@@ -34,6 +36,21 @@ function clock(date = new Date()) {
 }
 
 /**
+ * The level the middleware ends up using.
+ *
+ * `LOG_LEVEL` wins, then an explicit option, then the default of a running
+ * server (`info`) - except under `node --test`, where it is `silent`.
+ *
+ * @param {string} [level] the option of the caller
+ * @returns {number}       the value in LEVELS
+ */
+function resolveLevel(level) {
+    const fallback = process.env.LOG_LEVEL || (process.env.NODE_TEST_CONTEXT ? 'silent' : 'info');
+    const wanted = String(level === undefined ? fallback : level).toLowerCase();
+    return LEVELS[wanted] !== undefined ? LEVELS[wanted] : LEVELS.info;
+}
+
+/**
  * The middleware.
  *
  * @param {object} [options]
@@ -42,8 +59,7 @@ function clock(date = new Date()) {
  * @param {function} [options.out]   where the line goes (console.log)
  */
 function requestLog(options = {}) {
-    const wanted = String(options.level === undefined ? process.env.LOG_LEVEL || 'info' : options.level).toLowerCase();
-    const level = LEVELS[wanted] !== undefined ? LEVELS[wanted] : LEVELS.info;
+    const level = resolveLevel(options.level);
     const slowMs = Number(options.slowMs) > 0 ? Number(options.slowMs) : DEFAULT_SLOW_MS;
     const out = typeof options.out === 'function' ? options.out : (line) => console.log(line);
 
@@ -96,6 +112,7 @@ function statusLevel(statusCode, ms, slowMs, aborted) {
 
 module.exports = {
     requestLog,
+    resolveLevel,
     statusLevel,
     LEVELS,
     DEFAULT_SLOW_MS,

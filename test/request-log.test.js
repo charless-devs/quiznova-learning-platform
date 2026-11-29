@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const express = require('express');
 
-const { requestLog, statusLevel, LEVELS } = require('../middleware/requestLog');
+const { requestLog, resolveLevel, statusLevel, LEVELS } = require('../middleware/requestLog');
 
 function startApp() {
     const app = express();
@@ -73,4 +73,21 @@ test('request status levels separate errors, slow answers and normal answers', (
     assert.strictEqual(statusLevel(200, 1200, 1000, false), LEVELS.warn);
     assert.strictEqual(statusLevel(200, 5, 1000, false), LEVELS.info);
     assert.strictEqual(statusLevel(0, 5, 1000, true), LEVELS.warn);
+});
+
+test('the test runner does not drown its own report in request lines', () => {
+    delete process.env.LOG_LEVEL;
+
+    // Node sets NODE_TEST_CONTEXT in the children of `node --test`. Without
+    // this rule every request of the suite would land in the middle of the
+    // report of the runner.
+    assert.ok(process.env.NODE_TEST_CONTEXT, 'this file is running under the test runner');
+    assert.strictEqual(resolveLevel(undefined), LEVELS.silent, 'silent by default in a test run');
+
+    process.env.LOG_LEVEL = 'debug';
+    assert.strictEqual(resolveLevel(undefined), LEVELS.debug, 'LOG_LEVEL always wins');
+    delete process.env.LOG_LEVEL;
+
+    assert.strictEqual(resolveLevel('warn'), LEVELS.warn, 'an explicit level wins over the default');
+    assert.strictEqual(resolveLevel('nonsense'), LEVELS.info, 'a broken value falls back to info');
 });
